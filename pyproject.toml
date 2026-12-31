@@ -16,5 +16,10 @@ dependencies = []
 [project.scripts]
 prisma-cloud-mcp = "prisma_cloud_mcp.server:main"
 
+[project.urls]
+Homepage = "https://mcprush.com/yashkumarnavadiya/prisma-cloud-mcp"
+Repository = "https://github.com/YashkumarNavadiya/prisma-cloud-mcp"
+Issues = "https://github.com/YashkumarNavadiya/prisma-cloud-mcp/issues"
+
 [tool.setuptools.packages.find]
 where = ["src"]
