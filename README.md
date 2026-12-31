@@ -1,5 +1,7 @@
 # prisma-cloud-mcp
 
+[![Prisma Cloud MCP server](https://mcprush.com/badge/prisma-cloud-mcp/card.svg)](https://mcprush.com/to/prisma-cloud-mcp?ref=badge)
+
 [![CI](https://github.com/YashkumarNavadiya/prisma-cloud-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/YashkumarNavadiya/prisma-cloud-mcp/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
