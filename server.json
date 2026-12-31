@@ -15,7 +15,45 @@
       "version": "0.1.0",
       "transport": {
         "type": "stdio"
-      }
+      },
+      "environmentVariables": [
+        {
+          "name": "PRISMA_ACCESS_KEY",
+          "description": "Configuration value for PRISMA_ACCESS_KEY",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "PRISMA_API_URL",
+          "description": "Configuration value for PRISMA_API_URL",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "PRISMA_COMPUTE_URL",
+          "description": "Configuration value for PRISMA_COMPUTE_URL",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "PRISMA_SECRET_KEY",
+          "description": "Configuration value for PRISMA_SECRET_KEY",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "PRISMA_TOKEN",
+          "description": "Configuration value for PRISMA_TOKEN",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "PRISMA_VERIFY_SSL",
+          "description": "Configuration value for PRISMA_VERIFY_SSL",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
     }
   ]
 }

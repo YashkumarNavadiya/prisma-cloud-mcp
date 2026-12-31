@@ -13,51 +13,87 @@ from typing import Any
 logger = logging.getLogger("prisma_cloud_mcp")
 
 
-def _tool(name: str, description: str, properties: dict[str, Any], required: list[str] | None = None) -> dict[str, Any]:
-    schema: dict[str, Any] = {"type": "object", "properties": properties}
-    if required:
-        schema["required"] = required
-    return {"name": name, "description": description, "inputSchema": schema}
-
-
 TOOLS: list[dict[str, Any]] = [
-    _tool("prisma_status", "Authenticate and check Prisma Cloud API connectivity", {}),
-    _tool(
-        "prisma_cspm",
-        "CSPM ops: list_alerts, get_alert, dismiss_alerts, list_policies, list_compliance_standards, rql_search, list_cloud_accounts, asset_inventory",
-        {
-            "action": {
-                "type": "string",
-                "enum": [
-                    "list_alerts",
-                    "get_alert",
-                    "dismiss_alerts",
-                    "list_policies",
-                    "list_compliance_standards",
-                    "rql_search",
-                    "list_cloud_accounts",
-                    "asset_inventory",
-                ],
+    {
+        "name": "prisma_status",
+        "description": "Authenticate and check Prisma Cloud API connectivity",
+        "inputSchema": {
+            "type": "object",
+            "properties": {}
+        }
+    },
+    {
+        "name": "prisma_cspm",
+        "description": "CSPM ops: list_alerts, get_alert, dismiss_alerts, list_policies, list_compliance_standards, rql_search, list_cloud_accounts, asset_inventory",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "action": {
+                    "type": "string",
+                    "enum": [
+                        "list_alerts",
+                        "get_alert",
+                        "dismiss_alerts",
+                        "list_policies",
+                        "list_compliance_standards",
+                        "rql_search",
+                        "list_cloud_accounts",
+                        "asset_inventory"
+                    ]
+                },
+                "params": {
+                    "type": "object",
+                    "default": {}
+                }
             },
-            "params": {"type": "object", "default": {}},
-        },
-        ["action"],
-    ),
-    _tool(
-        "prisma_compute",
-        "Compute/CWPP ops: list_vulnerabilities, list_containers, list_hosts, list_registry_images",
-        {
-            "action": {"type": "string", "enum": ["list_vulnerabilities", "list_containers", "list_hosts", "list_registry_images"]},
-            "params": {"type": "object", "default": {}},
-        },
-        ["action"],
-    ),
-    _tool(
-        "prisma_batch",
-        "Execute multiple prisma_cspm or prisma_compute steps in one MCP call",
-        {"steps": {"type": "array", "items": {"type": "object"}}},
-        ["steps"],
-    ),
+            "required": [
+                "action"
+            ]
+        }
+    },
+    {
+        "name": "prisma_compute",
+        "description": "Compute/CWPP ops: list_vulnerabilities, list_containers, list_hosts, list_registry_images",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "action": {
+                    "type": "string",
+                    "enum": [
+                        "list_vulnerabilities",
+                        "list_containers",
+                        "list_hosts",
+                        "list_registry_images"
+                    ]
+                },
+                "params": {
+                    "type": "object",
+                    "default": {}
+                }
+            },
+            "required": [
+                "action"
+            ]
+        }
+    },
+    {
+        "name": "prisma_batch",
+        "description": "Execute multiple prisma_cspm or prisma_compute steps in one MCP call",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "steps": {
+                    "type": "array",
+                    "items": {
+                        "type": "object"
+                    }
+                }
+            },
+            "required": [
+                "steps"
+            ]
+        }
+    }
 ]
 
 
