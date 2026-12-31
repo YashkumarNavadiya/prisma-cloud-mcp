@@ -5,7 +5,7 @@ from prisma_cloud_mcp.server import TOOLS, handle_rpc_request
 
 
 def test_prisma_mocked():
-    assert len(TOOLS) == 4
+    assert len(TOOLS) == 5
     os.environ["PRISMA_TOKEN"] = "jwt-token"
     mock_resp = MagicMock()
     mock_resp.__enter__.return_value = mock_resp

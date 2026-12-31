@@ -8,7 +8,10 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+from pathlib import Path
 from typing import Any
+
+from prisma_cloud_mcp.oauth_pkce import TokenStore, is_token_expired, login_with_pkce, refresh_access_token
 
 logger = logging.getLogger("prisma_cloud_mcp")
 
@@ -93,8 +96,38 @@ TOOLS: list[dict[str, Any]] = [
                 "steps"
             ]
         }
+    },
+    {
+        "name": "prisma_oauth",
+        "description": "Manage optional OAuth 2.1 + PKCE SSO authentication for prisma-cloud-mcp (status, login, logout)",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "action": {
+                    "type": "string",
+                    "enum": [
+                        "status",
+                        "login",
+                        "logout"
+                    ],
+                    "description": "OAuth action to perform"
+                },
+                "scope": {
+                    "type": "string",
+                    "description": "Optional OAuth scopes (defaults to openid profile email)"
+                }
+            },
+            "required": [
+                "action"
+            ]
+        }
     }
 ]
+
+def _oauth_token_store() -> TokenStore:
+    custom = os.environ.get("PRISMA_OAUTH_TOKEN_FILE", "").strip()
+    path = Path(custom).expanduser() if custom else Path.home() / ".config" / "prisma-cloud-mcp" / "oauth_token.json"
+    return TokenStore(path)
 
 
 def _get_config() -> tuple[str, ssl.SSLContext]:
@@ -198,6 +231,31 @@ def _dispatch_tool(name: str, args: dict[str, Any]) -> Any:
         if act == "list_registry_images":
             return _prisma_request(f"/api/v1/registry?limit={limit}", base_override=comp_url)
         raise ValueError(f"Unknown Compute action: {act}")
+
+    if name == "prisma_oauth":
+        act = args["action"]
+        store = _oauth_token_store()
+        if act == "status":
+            tok = store.load()
+            return {
+                "has_cached_token": bool(tok and tok.get("access_token")),
+                "expired": is_token_expired(tok) if tok else True,
+                "oauth_configured": bool(os.environ.get("PRISMA_OAUTH_CLIENT_ID") and os.environ.get("PRISMA_OAUTH_AUTH_URL") and os.environ.get("PRISMA_OAUTH_TOKEN_URL")),
+                "token_file": str(store.path),
+            }
+        if act == "logout":
+            store.clear()
+            return {"logged_out": True}
+        if act == "login":
+            cid = os.environ.get("PRISMA_OAUTH_CLIENT_ID", "").strip()
+            aurl = os.environ.get("PRISMA_OAUTH_AUTH_URL", "").strip()
+            turl = os.environ.get("PRISMA_OAUTH_TOKEN_URL", "").strip()
+            if not (cid and aurl and turl):
+                raise RuntimeError("Set PRISMA_OAUTH_CLIENT_ID, PRISMA_OAUTH_AUTH_URL, and PRISMA_OAUTH_TOKEN_URL")
+            scope = str(args.get("scope") or os.environ.get("PRISMA_OAUTH_SCOPE") or "openid profile email")
+            tok = login_with_pkce(auth_url=aurl, token_url=turl, client_id=cid, scope=scope, store=store)
+            return {"logged_in": True, "has_refresh_token": bool(tok.get("refresh_token")), "expires_in": tok.get("expires_in")}
+        raise ValueError(f"Unknown oauth action: {act}")
 
     if name == "prisma_batch":
         results = []
